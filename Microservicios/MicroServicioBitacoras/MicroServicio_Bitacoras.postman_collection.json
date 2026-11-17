@@ -1,0 +1,173 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef0123456705",
+    "name": "MicroServicio Bitacoras",
+    "description": "Todas las peticiones envían Authorization: Bearer {{token}}. El token se obtiene con Login en la colección MicroServicio Auth (importe también Expediente.postman_environment.json y selecciónelo).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Listar Bitácoras",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bitacoras",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bitacoras"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Obtener Bitácora por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bitacoras/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bitacoras",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Bitácora",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bitacoras",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bitacoras"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehiculoId\": 1,\n  \"conductorId\": 123456789,\n  \"usuarioId\": 1,\n  \"fecha\": \"2026-11-17T08:00:00\",\n  \"lecturaInicial\": 12000.5,\n  \"lecturaFinal\": 12045.8,\n  \"ruta\": \"Cartago - San José\",\n  \"fotoKilometraje\": \"https://ejemplo.com/foto.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar Bitácora",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bitacoras/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bitacoras",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "1"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehiculoId\": 1,\n  \"conductorId\": 123456789,\n  \"usuarioId\": 1,\n  \"fecha\": \"2026-11-17T08:00:00\",\n  \"lecturaInicial\": 12000.5,\n  \"lecturaFinal\": 12045.8,\n  \"ruta\": \"Cartago - San José\",\n  \"fotoKilometraje\": \"https://ejemplo.com/foto.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Eliminar Bitácora",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bitacoras/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bitacoras",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5205",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
