@@ -1,0 +1,37 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="login-caja">
+    <div class="login-marca">
+        <img src="~/img/logo.png" alt="Oreamuno, tierra de cerros y paisajes" class="login-logo" />
+        <h1>Expediente de Vehículos</h1>
+        <p class="text-secondary mb-0">Municipalidad de Oreamuno</p>
+    </div>
+
+    @if (Model.Cerrada)
+    {
+        <div class="alert alert-success d-flex gap-2" role="status"><i class="bi bi-check-circle-fill mt-1" aria-hidden="true"></i><div>Su sesión se cerró correctamente.</div></div>
+    }
+    @if (Model.Vencida)
+    {
+        <div class="alert alert-warning" role="alert">Su sesión venció. Ingrese de nuevo.</div>
+    }
+
+    <form method="post" class="tarjeta" novalidate>
+        <partial name="_ErroresForm" />
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div class="mb-3">
+            <label asp-for="Correo" class="form-label">Correo</label>
+            <input asp-for="Correo" class="form-control" type="email" maxlength="254" autocomplete="username" autofocus required />
+        </div>
+        <div class="mb-4">
+            <label asp-for="Password" class="form-label">Contraseña</label>
+            <input asp-for="Password" class="form-control" type="password" maxlength="128" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+        <div class="text-center mt-3"><a asp-page="CambiarClave">¿Olvidó su contraseña?</a></div>
+    </form>
+</div>

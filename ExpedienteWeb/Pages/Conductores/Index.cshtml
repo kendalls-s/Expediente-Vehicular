@@ -1,0 +1,39 @@
+@page
+@model ExpedienteWeb.Pages.Conductores.IndexModel
+@using ExpedienteWeb.Services
+@{
+    ViewData["Title"] = "Conductores";
+}
+<div class="encabezado d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1>Conductores</h1><p class="text-secondary mb-0">@Model.Lista.Total conductor(es). Datos personales: acceso restringido.</p></div>
+    @if (Model.EsGestion) { <a class="btn btn-primary" asp-page="Editar"><i class="bi bi-plus-lg me-1"></i>Nuevo conductor</a> }
+</div>
+
+<form method="get" class="tarjeta filtros">
+    <div><label class="form-label" for="Buscar">Nombre o cédula</label><input class="form-control" id="Buscar" name="Buscar" value="@Model.Buscar" /></div>
+    <div class="flex-grow-0"><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button></div>
+</form>
+
+<section class="tarjeta">
+    <div class="table-responsive"><table class="table tabla-datos mb-0">
+        <thead><tr><th>Cédula</th><th>Nombre</th><th>Teléfono</th><th>Licencias</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Lista.Items)
+        {
+            <tr>
+                <td>@c.Cedula</td><td>@c.Nombre</td><td>@c.Telefono</td>
+                <td>
+                    @foreach (var l in Model.Licencias[c.Cedula])
+                    {
+                        var (clase, texto) = Semaforo.De(l.FechaVencimiento);
+                        <span class="badge @clase" title="Licencia @l.Id">@l.Tipo · @texto</span>
+                    }
+                    @if (!Model.Licencias[c.Cedula].Any()) { <span class="text-secondary">Sin licencia</span> }
+                </td>
+                <td class="acciones-celda"><a class="btn btn-outline-secondary btn-sm" asp-page="Ficha" asp-route-cedula="@c.Cedula">Ver</a></td>
+            </tr>
+        }
+        @if (!Model.Lista.Items.Any()) { <tr><td colspan="5" class="text-center text-secondary py-4">No hay conductores.</td></tr> }
+        </tbody></table></div>
+    <partial name="_Paginacion" model="(Model.Lista.Pagina, Model.Lista.TotalPaginas)" />
+</section>

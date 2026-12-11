@@ -1,0 +1,83 @@
+@page
+@model ExpedienteWeb.Pages.Vencimientos.IndexModel
+@using ExpedienteWeb.Services
+@{
+    ViewData["Title"] = "Vencimientos";
+    var sinLeer = Model.Alertas.Count(a => !a.Leida);
+}
+<div class="encabezado d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1>Vencimientos</h1><p class="text-secondary mb-0">RTV, marchamo y pólizas · @Model.Lista.Total registro(s)</p></div>
+    <div class="acciones">
+        @if (Model.EsAdmin) { <a class="btn btn-outline-secondary" asp-page="Tipos">Tipos de vencimiento</a> }
+        @if (Model.EsGestion) { <a class="btn btn-primary" asp-page="Editar"><i class="bi bi-plus-lg me-1"></i>Registrar vencimiento</a> }
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link @(Model.VerAlertas ? "" : "active")" id="tabVencimientos" data-bs-toggle="tab" data-bs-target="#panelVencimientos" type="button" role="tab" aria-controls="panelVencimientos">Vencimientos</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link @(Model.VerAlertas ? "active" : "")" id="tabAlertas" data-bs-toggle="tab" data-bs-target="#panelAlertas" type="button" role="tab" aria-controls="panelAlertas"><i class="bi bi-bell me-1"></i>Alertas @if (sinLeer > 0) { <span class="badge rounded-pill bg-danger ms-1">@sinLeer</span> }</button></li>
+</ul>
+<div class="tab-content">
+    <div class="tab-pane fade @(Model.VerAlertas ? "" : "show active")" id="panelVencimientos" role="tabpanel" aria-labelledby="tabVencimientos">
+<form method="get" class="tarjeta filtros">
+    <div><label class="form-label" for="TipoId">Tipo</label><select class="form-select" id="TipoId" name="TipoId" asp-items="Model.TiposLista"><option value="">Todos</option></select></div>
+    <div><label class="form-label" for="VehiculoId">Vehículo</label><select class="form-select" id="VehiculoId" name="VehiculoId" asp-items="Model.VehiculosLista"><option value="">Todos</option></select></div>
+    <div><label class="form-label" for="Situacion">Situación</label>
+        <select class="form-select" id="Situacion" name="Situacion">
+            <option value="">Todas</option>
+            <option value="vencido" selected="@(Model.Situacion == "vencido")">Vencidos</option>
+            <option value="pronto" selected="@(Model.Situacion == "pronto")">Por vencer (30 días)</option>
+            <option value="vigente" selected="@(Model.Situacion == "vigente")">Vigentes</option>
+        </select></div>
+    <div class="flex-grow-0"><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Filtrar</button></div>
+</form>
+
+<section class="tarjeta">
+    <div class="table-responsive"><table class="table tabla-datos mb-0">
+        <thead><tr><th>Vehículo</th><th>Tipo</th><th>Emisión</th><th>Vence</th><th>Estado</th><th>Documento</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var v in Model.Lista.Items)
+        {
+            var (clase, texto) = Semaforo.De(v.FechaVencimiento);
+            <tr>
+                <td><a asp-page="/Vehiculos/Ficha" asp-route-id="@v.VehiculoId"><span class="placa">@(Model.Vehiculos.GetValueOrDefault(v.VehiculoId)?.Placa ?? "#" + v.VehiculoId)</span></a></td>
+                <td>@Model.Tipos.GetValueOrDefault(v.TipoVencimientoId, "—")</td>
+                <td>@Formato.Fecha(v.FechaEmision)</td>
+                <td>@Formato.Fecha(v.FechaVencimiento)</td>
+                <td><span class="badge @clase">@texto</span></td>
+                <td><partial name="_EnlaceArchivo" model='(v.ArchivoUrl, "Ver")' /></td>
+                <td class="acciones-celda">
+                    @if (Model.EsGestion)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-page="Editar" asp-route-vehiculoId="@v.VehiculoId" asp-route-tipoId="@v.TipoVencimientoId">Renovar</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-page="Editar" asp-route-id="@v.Id">Editar</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Lista.Items.Any()) { <tr><td colspan="7" class="text-center text-secondary py-4">No hay vencimientos con esos filtros.</td></tr> }
+        </tbody></table></div>
+    <partial name="_Paginacion" model="(Model.Lista.Pagina, Model.Lista.TotalPaginas)" />
+</section>
+    </div>
+    <div class="tab-pane fade @(Model.VerAlertas ? "show active" : "")" id="panelAlertas" role="tabpanel" aria-labelledby="tabAlertas">
+    <section class="tarjeta">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="text-secondary">@sinLeer sin leer</span>
+            @if (sinLeer > 0) { <form method="post" asp-page-handler="Todas"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-check2-all me-1"></i>Marcar todas como leídas</button></form> }
+        </div>
+        @if (!Model.Alertas.Any()) { <p class="text-secondary mb-0">No hay alertas. Se generan al abrir el tablero cuando algo vence en 30 días o ya venció.</p> }
+        @foreach (var a in Model.Alertas)
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 border-bottom @(a.Leida ? "text-secondary" : "")">
+                <div>
+                    @if (!a.Leida) { <span class="badge sem-pronto me-1">Nueva</span> }
+                    <strong>@a.Mensaje</strong>
+                    <div class="small text-secondary">@Formato.Fecha(a.FechaGenerada) · <a asp-page="/Vehiculos/Ficha" asp-route-id="@a.VehiculoId">Ver vehículo @(Model.Vehiculos.GetValueOrDefault(a.VehiculoId)?.Placa)</a></div>
+                </div>
+                @if (!a.Leida) { <form method="post" asp-page-handler="Leida" asp-route-id="@a.Id"><button class="btn btn-outline-secondary btn-sm" type="submit">Marcar como leída</button></form> }
+            </div>
+        }
+    </section>
+    </div>
+</div>

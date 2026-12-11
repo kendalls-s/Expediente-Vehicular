@@ -50,7 +50,7 @@ public class AuthService : IAuthService
             return null;
 
         var sesion = await _sesiones.GetByTokenHashAsync(Hash(token));
-        if (sesion is null || sesion.Estado != "Activa" || sesion.FechaExpiracion <= DateTime.UtcNow)
+        if (sesion is null || sesion.Estado != "Activa" || sesion.FechaExpiracion <= DateTime.Now)
             return null;
 
         return usuario;

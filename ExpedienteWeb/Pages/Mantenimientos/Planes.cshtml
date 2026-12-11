@@ -1,0 +1,33 @@
+@page "{id:int?}"
+@model ExpedienteWeb.Pages.Mantenimientos.PlanesModel
+@{
+    ViewData["Title"] = "Planes de mantenimiento preventivo";
+}
+<div class="encabezado"><h1>Planes de mantenimiento preventivo</h1>
+    <p class="text-secondary mb-0">Cada cuánto debe revisarse un sistema según el tipo de vehículo. Los vehículos con intervalo vencido aparecen en su ficha.</p></div>
+<form method="post" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <input type="hidden" asp-for="Item.Id" />
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label" asp-for="Item.TipoVehiculoId">Tipo de vehículo</label><select class="form-select" asp-for="Item.TipoVehiculoId" asp-items="Model.TiposLista" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.SistemaId">Sistema</label><select class="form-select" asp-for="Item.SistemaId" asp-items="Model.SistemasLista" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.Descripcion">Descripción</label><input class="form-control" asp-for="Item.Descripcion" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.IntervaloKm">Cada (km)</label><input class="form-control" type="number" min="1" asp-for="Item.IntervaloKm" /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.IntervaloHoras">Cada (horas)</label><input class="form-control" type="number" min="1" asp-for="Item.IntervaloHoras" /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.IntervaloMeses">Cada (meses)</label><input class="form-control" type="number" min="1" asp-for="Item.IntervaloMeses" /></div>
+    </div>
+    <div class="acciones mt-3"><button class="btn btn-primary" type="submit">@(Model.Item.Id == 0 ? "Agregar plan" : "Guardar")</button>
+        @if (Model.Item.Id != 0) { <a class="btn btn-outline-secondary" asp-page="Planes" asp-route-id="">Cancelar</a> }</div>
+</form>
+<section class="tarjeta">
+    <div class="table-responsive"><table class="table tabla-datos mb-0">
+        <thead><tr><th>Tipo</th><th>Sistema</th><th>Descripción</th><th class="text-end">Km</th><th class="text-end">Horas</th><th class="text-end">Meses</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Lista)
+        {
+            <tr><td>@(Model.Tipos.GetValueOrDefault(p.TipoVehiculoId)?.Nombre ?? "—")</td><td>@Catalogos.Sistemas.GetValueOrDefault(p.SistemaId, "Sistema " + p.SistemaId)</td><td>@p.Descripcion</td>
+                <td class="text-end">@p.IntervaloKm</td><td class="text-end">@p.IntervaloHoras</td><td class="text-end">@p.IntervaloMeses</td>
+                <td class="acciones-celda"><a class="btn btn-outline-secondary btn-sm" asp-page="Planes" asp-route-id="@p.Id">Editar</a></td></tr>
+        }
+        </tbody></table></div>
+</section>

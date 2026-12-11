@@ -1,0 +1,127 @@
+@page "{id:int}"
+@model ExpedienteWeb.Pages.Mantenimientos.DetalleModel
+@using ExpedienteWeb.Services
+@{
+    var o = Model.Orden;
+    ViewData["Title"] = "Orden #" + o.Id;
+}
+<div class="encabezado d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+        <h1>Orden #@o.Id @if (Model.Vehiculo is not null) { <a asp-page="/Vehiculos/Ficha" asp-route-id="@Model.Vehiculo.Id"><span class="placa ms-2">@Model.Vehiculo.Placa</span></a> }</h1>
+        <span class="badge @FlujoMantenimiento.ClaseBadge(o.EstadoOrden)">@Formato.Estado(o.EstadoOrden)</span>
+        <span class="text-secondary ms-2">@o.Tipo · @Catalogos.Sistemas.GetValueOrDefault(o.SistemaId, "Sistema " + o.SistemaId)</span>
+    </div>
+    <a class="btn btn-outline-secondary" asp-page="Index">Volver</a>
+</div>
+
+<div class="ficha-grid">
+<div>
+    <section class="tarjeta">
+        <h2 class="h5">Datos de la orden</h2>
+        <dl class="dato">
+            <dt>Fecha</dt><dd>@Formato.Fecha(o.Fecha)</dd>
+            <dt>Lectura</dt><dd>@Formato.Numero(o.Lectura) @Model.Unidad</dd>
+            <dt>Descripción</dt><dd>@o.Descripcion</dd>
+            <dt>Taller</dt><dd>@(Model.Talleres.FirstOrDefault(t => t.Id == o.TallerId)?.Nombre ?? "—")</dd>
+            <dt>Autorizó / resolvió</dt><dd>@(Model.Autorizador ?? "—")</dd>
+            @if (!string.IsNullOrEmpty(o.Resolucion)) { <dt>Resolución</dt><dd>@o.Resolucion</dd> }
+            <dt>Factura</dt><dd><partial name="_EnlaceArchivo" model='(o.FacturaUrl, "Ver factura")' /></dd>
+            <dt>Costo total</dt><dd><strong>@Formato.Moneda(Model.CostoTotal)</strong> <span class="text-secondary small">(orden @Formato.Moneda(o.Costo) + repuestos)</span></dd>
+        </dl>
+    </section>
+
+    <section class="tarjeta">
+        <h2 class="h5">Repuestos</h2>
+        @if (!Model.Repuestos.Any()) { <p class="text-secondary">Sin repuestos registrados.</p> }
+        else
+        {
+            <div class="table-responsive"><table class="table tabla-datos">
+                <thead><tr><th>Descripción</th><th class="text-end">Cantidad</th><th class="text-end">Costo</th></tr></thead>
+                <tbody>@foreach (var r in Model.Repuestos) { <tr><td>@r.Descripcion</td><td class="text-end">@r.Cantidad</td><td class="text-end">@Formato.Moneda(r.Costo)</td></tr> }</tbody>
+            </table></div>
+        }
+        @if (Model.EsGestion && Model.PermiteRepuestos)
+        {
+            <form method="post" asp-page-handler="Repuesto" asp-route-id="@o.Id" class="row g-2 align-items-end">
+                <div class="col-md-6"><label class="form-label" for="descripcion">Repuesto</label><input class="form-control" id="descripcion" name="descripcion" required /></div>
+                <div class="col-6 col-md-2"><label class="form-label" for="cantidad">Cantidad</label><input class="form-control" type="number" min="1" value="1" id="cantidad" name="cantidad" required /></div>
+                <div class="col-6 col-md-2"><label class="form-label" for="costoR">Costo (₡)</label><input class="form-control" type="number" min="0" step="any" id="costoR" name="costo" required /></div>
+                <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Agregar</button></div>
+            </form>
+            <div class="form-text">El costo del repuesto es el total de esa línea.</div>
+        }
+    </section>
+
+    <section class="tarjeta">
+        <h2 class="h5">Accidentes</h2>
+        @if (!Model.Accidentes.Any()) { <p class="text-secondary">Sin accidentes registrados en esta orden.</p> }
+        @foreach (var a in Model.Accidentes)
+        {
+            <div class="mb-2"><strong>@Formato.Fecha(a.Fecha)</strong> · Parte de Tránsito: @(a.NumeroParteTransito ?? "—") · Caso INS: @(a.NumeroCasoIns ?? "—") · Cubre el daño: @(a.CubreDano ?? "—")
+                <span class="ms-1"><partial name="_EnlaceArchivo" model='(a.FotoDanoUrl, "Foto del daño")' /></span></div>
+        }
+        @if (Model.EsGestion && o.EstadoOrden != Catalogos.OrdenRechazada)
+        {
+            <form method="post" enctype="multipart/form-data" asp-page-handler="Accidente" asp-route-id="@o.Id" class="row g-2 align-items-end mt-2">
+                <div class="col-md-3"><label class="form-label" for="fecha">Fecha</label><input class="form-control" type="date" id="fecha" name="fecha" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+                <div class="col-md-3"><label class="form-label" for="parte">N.º parte de Tránsito</label><input class="form-control" id="parte" name="parte" /></div>
+                <div class="col-md-3"><label class="form-label" for="caso">N.º caso INS</label><input class="form-control" id="caso" name="caso" /></div>
+                <div class="col-md-3"><label class="form-label" for="cubre">Quién cubre el daño</label>
+                    <select class="form-select" id="cubre" name="cubre"><option value="">—</option><option>INS</option><option>Municipalidad</option><option>Tercero</option></select></div>
+                <div class="col-md-9"><label class="form-label" for="foto">Foto del daño</label><input class="form-control" type="file" id="foto" name="foto" accept="image/*" capture="environment" /></div>
+                <div class="col-md-3"><button class="btn btn-outline-secondary w-100" type="submit">Registrar accidente</button></div>
+            </form>
+        }
+    </section>
+</div>
+
+<div>
+@if (Model.EsGestion)
+{
+    @if (o.EstadoOrden == Catalogos.OrdenSolicitada)
+    {
+        <section class="tarjeta">
+            <h2 class="h5">Autorizar o rechazar</h2>
+            <form method="post" asp-page-handler="Autorizar" asp-route-id="@o.Id" class="mb-3"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle me-1"></i>Autorizar</button></form>
+            <form method="post" asp-page-handler="Rechazar" asp-route-id="@o.Id" data-confirmar="¿Rechazar esta solicitud?">
+                <label class="form-label" for="motivo">Motivo del rechazo</label>
+                <textarea class="form-control mb-2" id="motivo" name="motivo" rows="3" required></textarea>
+                <button class="btn btn-outline-danger w-100" type="submit">Rechazar</button>
+            </form>
+        </section>
+    }
+    @if (o.EstadoOrden == Catalogos.OrdenAutorizada)
+    {
+        <section class="tarjeta">
+            <h2 class="h5">Ingresar a taller</h2>
+            <form method="post" asp-page-handler="Ingresar" asp-route-id="@o.Id">
+                <label class="form-label" for="tallerId">Taller</label>
+                <select class="form-select mb-2" id="tallerId" name="tallerId" required>
+                    <option value="">Seleccione…</option>
+                    @foreach (var t in Model.Talleres) { <option value="@t.Id">@t.Nombre</option> }
+                </select>
+                <button class="btn btn-primary w-100" type="submit">Ingresar al taller</button>
+                @if (!Model.Talleres.Any()) { <div class="form-text">No hay talleres: <a asp-page="Talleres">agregue uno</a>.</div> }
+                <div class="form-text">El vehículo pasa a «En taller».</div>
+            </form>
+        </section>
+    }
+    @if (o.EstadoOrden == Catalogos.OrdenEnTaller)
+    {
+        <section class="tarjeta">
+            <h2 class="h5">Cerrar orden</h2>
+            <form method="post" enctype="multipart/form-data" asp-page-handler="Cerrar" asp-route-id="@o.Id">
+                <label class="form-label" for="costo">Costo del trabajo (₡)</label>
+                <input class="form-control mb-2" type="number" min="1" step="any" id="costo" name="costo" required />
+                <label class="form-label" for="factura">Factura electrónica</label>
+                <input class="form-control mb-2" type="file" id="factura" name="factura" accept="image/*,.pdf" />
+                <label class="form-label" for="resolucion">Resolución (opcional)</label>
+                <textarea class="form-control mb-2" id="resolucion" name="resolucion" rows="2"></textarea>
+                <button class="btn btn-primary w-100" type="submit">Cerrar orden</button>
+                <div class="form-text">El vehículo vuelve a «Activo».</div>
+            </form>
+        </section>
+    }
+}
+</div>
+</div>

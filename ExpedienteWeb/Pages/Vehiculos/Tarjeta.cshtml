@@ -1,0 +1,16 @@
+@page "{id:int}"
+@model ExpedienteWeb.Pages.Vehiculos.TarjetaModel
+@{
+    ViewData["Title"] = "Tarjeta " + Model.Vehiculo.Placa;
+}
+<div class="acciones mb-3">
+    <button class="btn btn-primary" data-imprimir><i class="bi bi-printer me-1"></i>Imprimir tarjeta</button>
+    <a class="btn btn-outline-secondary" asp-page="Ficha" asp-route-id="@Model.Vehiculo.Id">Volver a la ficha</a>
+</div>
+<div class="tarjeta-imprimible">
+    <div class="text-secondary">Municipalidad de Oreamuno</div>
+    <div class="my-2"><span class="placa fs-2">@Model.Vehiculo.Placa</span></div>
+    <div class="mb-3">@Model.Vehiculo.Marca @Model.Vehiculo.Modelo @Model.Vehiculo.Anio</div>
+    <img class="qr-img" src="/qr/@Model.Vehiculo.Id" alt="Código QR" />
+    <div class="small mt-2">Escanee el código para ver el expediente del vehículo</div>
+</div>

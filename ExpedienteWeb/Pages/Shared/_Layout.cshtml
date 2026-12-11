@@ -1,0 +1,107 @@
+@using System.Security.Claims
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var rol = User.FindFirst(ClaimTypes.Role)?.Value;
+    var pagina = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+    var titulo = ViewData["Title"] as string;
+}
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(string.IsNullOrEmpty(titulo) ? "" : titulo + " · ")Expediente de Vehículos</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(autenticado ? "con-menu" : "sin-menu")">
+
+@if (autenticado)
+{
+    <aside class="menu offcanvas-lg offcanvas-start" tabindex="-1" id="menuLateral" aria-label="Menú principal">
+        <div class="menu-marca">
+            <img src="~/img/logo.png" alt="Oreamuno, tierra de cerros y paisajes" class="menu-logo" />
+            <div>
+                <strong>Expediente de Vehículos</strong>
+                <span>Municipalidad de Oreamuno</span>
+            </div>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#menuLateral" aria-label="Cerrar menú"></button>
+        </div>
+
+        <nav class="menu-lista">
+            @foreach (var item in MenuApp.Items.Where(i => i.VisiblePara(User)))
+            {
+                var activo = item.Disponible && (pagina.Equals(item.Raiz, StringComparison.OrdinalIgnoreCase)
+                                                 || (item.Raiz != "/Index" && pagina.StartsWith(item.Raiz + "/", StringComparison.OrdinalIgnoreCase)));
+                if (item.Disponible)
+                {
+                    <a class="menu-item @(activo ? "activo" : "")" asp-page="@item.Pagina" aria-current="@(activo ? "page" : null)">
+                        <i class="bi @item.Icono" aria-hidden="true"></i><span>@item.Titulo</span>
+                    </a>
+                }
+                else
+                {
+                    <span class="menu-item pendiente" title="Se habilita en una fase posterior">
+                        <i class="bi @item.Icono" aria-hidden="true"></i><span>@item.Titulo</span>
+                    </span>
+                }
+            }
+        </nav>
+    </aside>
+}
+
+<div class="contenido">
+    <header class="barra">
+        @if (autenticado)
+        {
+            <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Abrir menú">
+                <i class="bi bi-list"></i>
+            </button>
+        }
+        else
+        {
+            <span class="barra-marca"><img src="~/img/logo.png" alt="Oreamuno" class="barra-logo" /> Expediente de Vehículos · Oreamuno</span>
+        }
+
+        <div class="barra-derecha">
+            @if (autenticado)
+            {
+                @await Component.InvokeAsync("AlertasCampana")
+                <div class="dropdown">
+                    <button class="btn usuario-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle" aria-hidden="true"></i>
+                        <span class="usuario-texto">
+                            <strong>@(User.Identity?.Name ?? "Usuario")</strong>
+                            <small>@rol</small>
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" asp-page="/Account/CambiarClave"><i class="bi bi-key me-2" aria-hidden="true"></i>Cambiar contraseña <span class="badge sem-info ms-1">En desarrollo</span></a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form method="post" action="/Account/Logout">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </header>
+
+    <main class="pagina" id="principal">
+        <partial name="_Mensajes" />
+        @RenderBody()
+    </main>
+
+    <footer class="pie">Municipalidad de Oreamuno · Cartago, Costa Rica</footer>
+</div>
+
+<script src="~/lib/jquery/jquery.min.js"></script>
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

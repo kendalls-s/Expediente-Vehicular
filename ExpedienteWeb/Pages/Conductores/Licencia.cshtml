@@ -1,0 +1,20 @@
+@page "{cedula:int}/{id?}"
+@model ExpedienteWeb.Pages.Conductores.LicenciaModel
+@{
+    ViewData["Title"] = Model.EsNueva ? "Nueva licencia" : "Editar licencia";
+}
+<div class="encabezado"><h1>@ViewData["Title"]</h1><p class="text-secondary mb-0">Conductor con cédula @Model.Cedula</p></div>
+<form method="post" enctype="multipart/form-data" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label" asp-for="Item.Id">Número de licencia</label><input class="form-control" asp-for="Item.Id" readonly="@(!Model.EsNueva)" required /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Item.Tipo">Tipo</label><input class="form-control text-uppercase" asp-for="Item.Tipo" list="tiposLic" required />
+            <datalist id="tiposLic">@foreach (var t in new[] { "A1", "A2", "A3", "B1", "B2", "B3", "B4", "C1", "C2", "D1", "D2", "D3", "E1", "E2" }) { <option value="@t" /> }</datalist></div>
+        <div class="col-md-5"><label class="form-label" asp-for="Item.FechaVencimiento">Fecha de vencimiento</label><input class="form-control" type="date" asp-for="Item.FechaVencimiento" required /></div>
+        <div class="col-12"><label class="form-label" for="Foto">Foto de la licencia</label><input class="form-control" type="file" id="Foto" name="Foto" accept="image/*,.pdf" capture="environment" /></div>
+    </div>
+    <div class="acciones mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        <a class="btn btn-outline-secondary" asp-page="Ficha" asp-route-cedula="@Model.Cedula">Cancelar</a>
+    </div>
+</form>

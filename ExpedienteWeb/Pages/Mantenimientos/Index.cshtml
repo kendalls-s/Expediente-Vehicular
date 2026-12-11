@@ -1,0 +1,42 @@
+@page
+@model ExpedienteWeb.Pages.Mantenimientos.IndexModel
+@using ExpedienteWeb.Services
+@{
+    ViewData["Title"] = "Mantenimientos";
+}
+<div class="encabezado d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1>Mantenimientos</h1><p class="text-secondary mb-0">@Model.Lista.Total orden(es)
+        @if (Model.EsGestion && Model.PendientesAutorizar > 0) { <span class="badge sem-pronto ms-1">@Model.PendientesAutorizar por autorizar</span> }</p></div>
+    <div class="acciones">
+        @if (Model.EsGestion) { <a class="btn btn-outline-secondary" asp-page="Talleres"><i class="bi bi-shop me-1"></i>Talleres</a> }
+        @if (Model.EsAdmin) { <a class="btn btn-outline-secondary" asp-page="Planes"><i class="bi bi-calendar-check me-1"></i>Planes preventivos</a> }
+        @if (Model.EsOperativo) { <a class="btn btn-primary" asp-page="Nueva"><i class="bi bi-plus-lg me-1"></i>Solicitar mantenimiento</a> }
+    </div>
+</div>
+
+<form method="get" class="tarjeta filtros">
+    <div><label class="form-label" for="Estado">Estado</label><select class="form-select" id="Estado" name="Estado" asp-items="Model.EstadosLista"><option value="">Todos</option></select></div>
+    <div><label class="form-label" for="VehiculoId">Vehículo</label><select class="form-select" id="VehiculoId" name="VehiculoId" asp-items="Model.VehiculosLista"><option value="">Todos</option></select></div>
+    <div class="flex-grow-0"><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Filtrar</button></div>
+</form>
+
+<section class="tarjeta">
+    <div class="table-responsive"><table class="table tabla-datos mb-0">
+        <thead><tr><th>Fecha</th><th>Vehículo</th><th>Sistema</th><th>Tipo</th><th>Estado</th><th>Descripción</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var m in Model.Lista.Items)
+        {
+            <tr>
+                <td>@Formato.Fecha(m.Fecha)</td>
+                <td><span class="placa">@(Model.Vehiculos.GetValueOrDefault(m.VehiculoId)?.Placa ?? "#" + m.VehiculoId)</span></td>
+                <td>@Catalogos.Sistemas.GetValueOrDefault(m.SistemaId, "Sistema " + m.SistemaId)</td>
+                <td>@m.Tipo</td>
+                <td><span class="badge @FlujoMantenimiento.ClaseBadge(m.EstadoOrden)">@Formato.Estado(m.EstadoOrden)</span></td>
+                <td class="text-truncate celda-descripcion">@m.Descripcion</td>
+                <td class="acciones-celda"><a class="btn btn-outline-secondary btn-sm" asp-page="Detalle" asp-route-id="@m.Id">Ver orden</a></td>
+            </tr>
+        }
+        @if (!Model.Lista.Items.Any()) { <tr><td colspan="7" class="text-center text-secondary py-4">No hay órdenes con esos filtros.</td></tr> }
+        </tbody></table></div>
+    <partial name="_Paginacion" model="(Model.Lista.Pagina, Model.Lista.TotalPaginas)" />
+</section>

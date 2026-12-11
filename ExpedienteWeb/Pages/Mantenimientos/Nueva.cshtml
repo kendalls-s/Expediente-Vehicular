@@ -1,0 +1,22 @@
+@page
+@model ExpedienteWeb.Pages.Mantenimientos.NuevaModel
+@{
+    ViewData["Title"] = "Solicitar mantenimiento";
+}
+<div class="encabezado"><h1>Solicitar mantenimiento</h1></div>
+<form method="post" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" asp-for="Item.VehiculoId">Vehículo</label><select class="form-select" asp-for="Item.VehiculoId" asp-items="Model.Vehiculos" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Item.SistemaId">Sistema</label><select class="form-select" asp-for="Item.SistemaId" asp-items="Model.Sistemas" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Item.Tipo">Tipo</label>
+            <select class="form-select" asp-for="Item.Tipo" required><option value="">Seleccione…</option>@foreach (var t in Catalogos.TiposMantenimiento) { <option value="@t" selected="@(t == Model.Item.Tipo)">@t</option> }</select></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Item.Fecha">Fecha</label><input class="form-control" type="date" asp-for="Item.Fecha" value="@Model.Item.Fecha.ToString("yyyy-MM-dd")" required /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Item.Lectura">Lectura del vehículo</label><input class="form-control" type="number" step="any" min="0" asp-for="Item.Lectura" required /></div>
+        <div class="col-12"><label class="form-label" asp-for="Item.Descripcion">Descripción del trabajo</label><textarea class="form-control" rows="4" asp-for="Item.Descripcion" required></textarea></div>
+    </div>
+    <div class="acciones mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-send me-1"></i>Enviar solicitud</button>
+        <a class="btn btn-outline-secondary" asp-page="Index">Cancelar</a>
+    </div>
+</form>

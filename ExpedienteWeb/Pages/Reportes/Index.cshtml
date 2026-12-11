@@ -1,0 +1,45 @@
+@page
+@model ExpedienteWeb.Pages.Reportes.IndexModel
+@using ExpedienteWeb.Services
+@{
+    ViewData["Title"] = "Reportes";
+}
+<div class="encabezado"><h1>Reportes</h1><p class="text-secondary mb-0">Elija un reporte, revise la vista previa y descárguelo en Excel o PDF.</p></div>
+
+<form method="get" class="tarjeta filtros">
+    <div class="filtro-ancho"><label class="form-label" for="Tipo">Reporte</label>
+        <select class="form-select" id="Tipo" name="Tipo">
+            <option value="">Seleccione…</option>
+            @foreach (var t in ReporteService.Tipos) { <option value="@t.Clave" selected="@(Model.Tipo == t.Clave)">@t.Nombre</option> }
+        </select></div>
+    <div><label class="form-label" for="Desde">Desde</label><input class="form-control" type="date" id="Desde" name="Desde" value="@Model.Desde?.ToString("yyyy-MM-dd")" /></div>
+    <div><label class="form-label" for="Hasta">Hasta</label><input class="form-control" type="date" id="Hasta" name="Hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")" /></div>
+    <div class="flex-grow-0"><button class="btn btn-primary" type="submit"><i class="bi bi-eye me-1"></i>Ver</button></div>
+</form>
+
+@if (Model.Tabla is null)
+{
+    <section class="tarjeta"><div class="row g-3">
+        @foreach (var t in ReporteService.Tipos)
+        {
+            <div class="col-md-6"><a class="d-block p-3 border rounded text-decoration-none text-reset" asp-page="Index" asp-route-tipo="@t.Clave"><strong>@t.Nombre</strong><div class="small text-secondary">@t.Descripcion</div></a></div>
+        }
+    </div><p class="small text-secondary mt-3 mb-0">El rango de fechas aplica a los reportes de costos y al anexo para la Alcaldía.</p></section>
+}
+else
+{
+    <section class="tarjeta">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div><h2 class="h5 mb-0">@Model.Tabla.Titulo</h2><div class="small text-secondary">@Model.Tabla.Subtitulo · @Model.Tabla.Filas.Count fila(s)</div></div>
+            <div class="acciones">
+                <a class="btn btn-outline-secondary" asp-page-handler="Excel" asp-route-tipo="@Model.Tipo" asp-route-desde="@Model.Desde?.ToString("yyyy-MM-dd")" asp-route-hasta="@Model.Hasta?.ToString("yyyy-MM-dd")"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+                <a class="btn btn-outline-secondary" asp-page-handler="Pdf" asp-route-tipo="@Model.Tipo" asp-route-desde="@Model.Desde?.ToString("yyyy-MM-dd")" asp-route-hasta="@Model.Hasta?.ToString("yyyy-MM-dd")"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+                <button class="btn btn-outline-secondary" type="button" data-imprimir><i class="bi bi-printer me-1"></i>Imprimir</button>
+            </div>
+        </div>
+        <div class="table-responsive"><table class="table tabla-datos mb-0">
+            <thead><tr>@foreach (var c in Model.Tabla.Columnas) { <th>@c</th> }</tr></thead>
+            <tbody>@foreach (var f in Model.Tabla.Filas) { <tr>@foreach (var v in f) { <td>@v</td> }</tr> }</tbody>
+        </table></div>
+    </section>
+}

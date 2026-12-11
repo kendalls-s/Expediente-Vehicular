@@ -1,0 +1,11 @@
+@using ExpedienteWeb.Services
+@inject ArchivoService Archivos
+@model (string? Url, string Texto)
+@if (Archivos.Existe(Model.Url))
+{
+    <a href="@Model.Url" target="_blank" rel="noopener noreferrer">@Model.Texto</a>
+}
+else
+{
+    <span class="text-secondary" aria-disabled="true">Sin archivo</span>
+}

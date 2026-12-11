@@ -1,0 +1,31 @@
+@page "{id:int?}"
+@model ExpedienteWeb.Pages.Vehiculos.TiposModel
+@{
+    ViewData["Title"] = "Tipos de vehículo";
+}
+<div class="encabezado"><h1>Tipos de vehículo</h1>
+    <p class="text-secondary mb-0">La maquinaria amarilla se mide en horas; el resto, en kilómetros.</p></div>
+
+<form method="post" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <input type="hidden" asp-for="Item.Id" />
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5"><label class="form-label" asp-for="Item.Nombre">Nombre</label><input class="form-control" asp-for="Item.Nombre" required /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Item.UnidadMedida">Unidad de medida</label>
+            <select class="form-select" asp-for="Item.UnidadMedida">@foreach (var u in Catalogos.UnidadesMedida) { <option value="@u">@u</option> }</select></div>
+        <div class="col-md-4 acciones"><button class="btn btn-primary" type="submit">@(Model.Item.Id == 0 ? "Agregar" : "Guardar")</button>
+            @if (Model.Item.Id != 0) { <a class="btn btn-outline-secondary" asp-page="Tipos" asp-route-id="">Cancelar</a> }</div>
+    </div>
+</form>
+
+<section class="tarjeta">
+    <table class="table tabla-datos mb-0">
+        <thead><tr><th>Nombre</th><th>Unidad</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var t in Model.Lista)
+        {
+            <tr><td>@t.Nombre</td><td>@t.UnidadMedida</td><td class="acciones-celda"><a class="btn btn-outline-secondary btn-sm" asp-page="Tipos" asp-route-id="@t.Id">Editar</a></td></tr>
+        }
+        </tbody>
+    </table>
+</section>

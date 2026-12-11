@@ -1,0 +1,44 @@
+@page
+@model ExpedienteWeb.Pages.Usuarios.PermisosModel
+@using ExpedienteWeb.Security
+@{
+    ViewData["Title"] = "Pantallas de la cuenta";
+}
+<div class="encabezado d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+        <h1>Pantallas de la cuenta</h1>
+        <p class="text-secondary mb-0">@Model.Cuenta!.Nombre · @Model.Cuenta.Correo · @Model.Rol</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-page="Index">Volver a usuarios</a>
+</div>
+
+<section class="tarjeta">
+    @if (Model.EsAdministrador)
+    {
+        <p class="mb-0">El administrador siempre ve todas las pantallas.</p>
+    }
+    else
+    {
+        <p class="mb-3">
+            @if (Model.Personalizado) { <span class="badge sem-pronto me-1">Personalizadas</span> }
+            else { <span class="badge sem-info me-1">Según su rol</span> }
+            Marque las pantallas que esta cuenta puede ver. Dentro de cada pantalla, lo que puede hacer (crear, editar, autorizar) sigue dependiendo de su rol.
+        </p>
+        <form method="post" asp-page-handler="Guardar" asp-route-id="@Model.Id">
+            @foreach (var p in Pantallas.Asignables)
+            {
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="Seleccion" id="p-@p.Clave" value="@p.Clave" checked="@Model.Seleccion.Contains(p.Clave)" />
+                    <label class="form-check-label" for="p-@p.Clave">@p.Titulo</label>
+                </div>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                @if (Model.Personalizado)
+                {
+                    <button class="btn btn-outline-secondary" type="submit" asp-page-handler="Restablecer" asp-route-id="@Model.Id" formnovalidate>Restablecer según el rol</button>
+                }
+            </div>
+        </form>
+    }
+</section>

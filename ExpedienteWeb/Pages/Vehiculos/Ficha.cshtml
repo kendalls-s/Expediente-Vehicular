@@ -1,0 +1,127 @@
+@page "{id:int}"
+@model ExpedienteWeb.Pages.Vehiculos.FichaModel
+@using ExpedienteWeb.Services
+@inject ArchivoService Archivos
+@{
+    var v = Model.Vehiculo;
+    var unidad = Model.Tipo?.UnidadMedida ?? "";
+    ViewData["Title"] = "Ficha " + v.Placa;
+}
+
+<div class="encabezado d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+        <h1><span class="placa">@v.Placa</span> <span class="fs-5 text-secondary ms-2">@v.Marca @v.Modelo @v.Anio</span></h1>
+        <span class="badge @Formato.ClaseEstadoVehiculo(v.EstadoVehiculo)">@Formato.Estado(v.EstadoVehiculo)</span>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-outline-secondary" asp-page="Tarjeta" asp-route-id="@v.Id"><i class="bi bi-qr-code me-1"></i>Tarjeta con QR</a>
+        @if (Model.EsOperativo) { <a class="btn btn-outline-secondary" asp-page="/Mantenimientos/Nueva" asp-route-vehiculoId="@v.Id"><i class="bi bi-tools me-1"></i>Solicitar mantenimiento</a> }
+        @if (Model.EsGestion) { <a class="btn btn-primary" asp-page="Editar" asp-route-id="@v.Id"><i class="bi bi-pencil me-1"></i>Editar</a> }
+    </div>
+</div>
+
+<div class="ficha-grid">
+    <div>
+        <section class="tarjeta">
+            <h2 class="h5">Datos</h2>
+            <dl class="dato">
+                <dt>Tipo</dt><dd>@(Model.Tipo?.Nombre ?? "—")</dd>
+                <dt>Año</dt><dd>@v.Anio (@v.AniosFuncionamiento años de funcionamiento)</dd>
+                <dt>Lectura actual</dt><dd>@Formato.Numero(v.LecturaActual) @unidad</dd>
+                <dt>Ruedas</dt><dd>@v.CantidadRuedas</dd>
+                <dt>Capacidad de carga</dt><dd>@(v.CapacidadCargaKg is decimal c ? Formato.Numero(c) + " kg" : "—")</dd>
+                <dt>Conductor</dt><dd>@(Model.Conductor is null ? "Sin asignar" : $"{Model.Conductor.Nombre} ({Model.Conductor.Cedula})")</dd>
+                <dt>Carpeta OneDrive</dt><dd>@if (ExpedienteWeb.Security.Validacion.UrlWebOCero(v.CarpetaOnedrive) is { } carpeta) { <a href="@carpeta" target="_blank" rel="noopener noreferrer">Abrir carpeta</a> } else { <span>—</span> }</dd>
+            </dl>
+        </section>
+
+        <section class="tarjeta">
+            <h2 class="h5">Vencimientos</h2>
+            @if (!Model.Vencimientos.Any()) { <p class="text-secondary mb-0">Sin vencimientos registrados.</p> }
+            else
+            {
+                <div class="table-responsive"><table class="table tabla-datos mb-0">
+                    <thead><tr><th>Tipo</th><th>Vence</th><th>Estado</th><th>Documento</th></tr></thead>
+                    <tbody>
+                    @foreach (var x in Model.Vencimientos)
+                    {
+                        var (clase, texto) = Semaforo.De(x.FechaVencimiento);
+                        <tr>
+                            <td>@Model.TiposVencimiento.GetValueOrDefault(x.TipoVencimientoId, "—")</td>
+                            <td>@Formato.Fecha(x.FechaVencimiento)</td>
+                            <td><span class="badge @clase">@texto</span></td>
+                            <td><partial name="_EnlaceArchivo" model='(x.ArchivoUrl, "Ver")' /></td>
+                        </tr>
+                    }
+                    </tbody></table></div>
+            }
+            @if (Model.EsGestion) { <a class="btn btn-outline-secondary btn-sm mt-3" asp-page="/Vencimientos/Editar" asp-route-vehiculoId="@v.Id"><i class="bi bi-plus-lg me-1"></i>Registrar vencimiento</a> }
+        </section>
+
+        <section class="tarjeta">
+            <h2 class="h5">Historial de mantenimientos</h2>
+            @if (!Model.Mantenimientos.Any()) { <p class="text-secondary mb-0">Sin mantenimientos registrados.</p> }
+            else
+            {
+                <ul class="linea-tiempo">
+                @foreach (var m in Model.Mantenimientos)
+                {
+                    <li>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <strong>@Formato.Fecha(m.Fecha)</strong>
+                            <span class="badge @FlujoMantenimiento.ClaseBadge(m.EstadoOrden)">@Formato.Estado(m.EstadoOrden)</span>
+                            <span class="text-secondary">@m.Tipo · @Catalogos.Sistemas.GetValueOrDefault(m.SistemaId, "Sistema " + m.SistemaId)</span>
+                        </div>
+                        <div>@m.Descripcion</div>
+                        <div class="small text-secondary">
+                            @Formato.Numero(m.Lectura) @unidad ·
+                            @(m.EstadoOrden == Catalogos.OrdenCerrada ? Formato.Moneda(Costos.DeMantenimiento(m, Model.Repuestos)) : "Sin cerrar") ·
+                            <a asp-page="/Mantenimientos/Detalle" asp-route-id="@m.Id">Ver orden</a>
+                        </div>
+                    </li>
+                }
+                </ul>
+            }
+        </section>
+    </div>
+
+    <div>
+        <section class="tarjeta text-center">
+            @if (Archivos.Existe(v.FotoUrl)) { <img class="foto-vehiculo mb-3" src="@v.FotoUrl" alt="Foto del vehículo @v.Placa" /> }
+            <img class="qr-img" src="/qr/@v.Id" alt="Código QR de la ficha" />
+            <div class="small text-secondary mt-1">Escanee para abrir esta ficha</div>
+        </section>
+
+        <section class="tarjeta">
+            <div class="text-secondary">Costo acumulado</div>
+            <div class="indicador">@Formato.Moneda(Model.CostoAcumulado)</div>
+            <div class="small text-secondary">Órdenes cerradas más repuestos</div>
+        </section>
+
+        @if (Model.Sugerencias.Any())
+        {
+            <section class="tarjeta">
+                <h2 class="h5">Mantenimiento preventivo</h2>
+                @foreach (var s in Model.Sugerencias)
+                {
+                    <div class="mb-2"><span class="badge @(s.Vencido ? "sem-vencido" : "sem-pronto")">@(s.Vencido ? "Vencido" : "Próximo")</span> <strong>@s.Sistema</strong>
+                    <div class="small text-secondary">@s.Descripcion · @s.Motivo</div></div>
+                }
+            </section>
+        }
+
+        @if (Model.EsGestion)
+        {
+            <section class="tarjeta">
+                <h2 class="h5">Cambiar estado</h2>
+                <form method="post" asp-page-handler="Estado" asp-route-id="@v.Id" data-confirmar="¿Cambiar el estado del vehículo?">
+                    <select class="form-select mb-2" name="estado">
+                        @foreach (var e in Catalogos.EstadosVehiculo) { <option value="@e" selected="@(e == v.EstadoVehiculo)">@Formato.Estado(e)</option> }
+                    </select>
+                    <button class="btn btn-outline-secondary w-100" type="submit">Aplicar</button>
+                </form>
+                <div class="form-text">Los vehículos no se eliminan: se dan de baja.</div>
+            </section>
+        }
+    </div>
+</div>

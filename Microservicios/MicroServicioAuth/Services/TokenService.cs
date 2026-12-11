@@ -21,33 +21,50 @@ public class TokenService : ITokenService
             ?? throw new InvalidOperationException("Jwt:Key not found in appsettings.json.");
         return new SymmetricSecurityKey(Encoding.UTF8.GetBytes(clave));
     }
-
     public (string Token, DateTime Expira) Generar(UsuarioInfo usuario)
+{
+    const int minutos = 15;
+
+    var ahora = DateTime.SpecifyKind(
+        DateTime.Now,
+        DateTimeKind.Unspecified);
+
+    var expira = ahora.AddMinutes(minutos);
+
+    expira = new DateTime(
+        expira.Year,
+        expira.Month,
+        expira.Day,
+        expira.Hour,
+        expira.Minute,
+        expira.Second);
+
+    var claims = new[]
     {
-        var minutos = _configuration.GetValue<int>("Jwt:ExpiraMinutos", 60);
-        var ahora = DateTime.UtcNow;
-        var expira = ahora.AddMinutes(minutos);
-        // MySQL guarda DATETIME en segundos: se trunca para que coincida con el exp del token
-        expira = new DateTime(expira.Ticks - expira.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc);
+        new Claim("usuarioId", usuario.Id.ToString()),
+        new Claim("rolId", usuario.RolId.ToString()),
+        new Claim("nombre", usuario.Nombre),
+        new Claim("correo", usuario.Correo)
+    };
 
-        var claims = new[]
-        {
-            new Claim("usuarioId", usuario.Id.ToString()),
-            new Claim("rolId", usuario.RolId.ToString()),
-            new Claim("nombre", usuario.Nombre),
-            new Claim("correo", usuario.Correo)
-        };
+    var jwt = new JwtSecurityToken(
+        issuer: _configuration["Jwt:Issuer"],
+        audience: _configuration["Jwt:Audience"],
+        claims: claims,
+        notBefore: ahora,
+        expires: expira,
+        signingCredentials: new SigningCredentials(
+            ObtenerClave(),
+            SecurityAlgorithms.HmacSha256));
 
-        var jwt = new JwtSecurityToken(
-            issuer: _configuration["Jwt:Issuer"],
-            audience: _configuration["Jwt:Audience"],
-            claims: claims,
-            notBefore: ahora,
-            expires: expira,
-            signingCredentials: new SigningCredentials(ObtenerClave(), SecurityAlgorithms.HmacSha256));
+    Console.WriteLine($"Ahora : {ahora:yyyy-MM-dd HH:mm:ss}");
+    Console.WriteLine($"Expira: {expira:yyyy-MM-dd HH:mm:ss}");
 
-        return (new JwtSecurityTokenHandler().WriteToken(jwt), expira);
-    }
+    return (
+        new JwtSecurityTokenHandler().WriteToken(jwt),
+        expira
+    );
+}
 
     // Revisa firma, emisor, audiencia y vencimiento. Devuelve los datos del usuario o null.
     public UsuarioInfo? Validar(string token)

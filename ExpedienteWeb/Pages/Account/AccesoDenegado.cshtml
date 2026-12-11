@@ -1,0 +1,11 @@
+@page
+@model AccesoDenegadoModel
+@{
+    ViewData["Title"] = "Sin permiso";
+}
+<div class="error-caja">
+    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+    <h1>Sin permiso</h1>
+    <p>Su usuario no tiene permiso para ver esta sección.</p>
+    <a class="btn btn-primary" asp-page="/Index">Ir al inicio</a>
+</div>

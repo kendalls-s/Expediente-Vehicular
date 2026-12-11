@@ -1,0 +1,33 @@
+@page "{id:int?}"
+@model ExpedienteWeb.Pages.Vehiculos.EditarModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Nuevo vehículo" : "Editar vehículo";
+}
+
+<div class="encabezado"><h1>@ViewData["Title"]</h1></div>
+
+<form method="post" enctype="multipart/form-data" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <input type="hidden" asp-for="Item.Id" />
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label" asp-for="Item.Placa">Placa</label><input class="form-control text-uppercase" asp-for="Item.Placa" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.TipoVehiculoId">Tipo de vehículo</label><select class="form-select" asp-for="Item.TipoVehiculoId" asp-items="Model.Tipos" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.ConductorId">Conductor asignado</label><select class="form-select" asp-for="Item.ConductorId" asp-items="Model.Conductores"><option value="">Sin asignar</option></select></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.Marca">Marca</label><input class="form-control" asp-for="Item.Marca" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.Modelo">Modelo</label><input class="form-control" asp-for="Item.Modelo" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.Anio">Año</label><input class="form-control" type="number" asp-for="Item.Anio" min="1950" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.CantidadRuedas">Cantidad de ruedas</label><input class="form-control" type="number" asp-for="Item.CantidadRuedas" min="1" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.CapacidadCargaKg">Capacidad de carga (kg)</label><input class="form-control" type="number" step="any" min="0" asp-for="Item.CapacidadCargaKg" /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.LecturaActual">Lectura actual (km u horas según el tipo)</label><input class="form-control" type="number" step="any" min="0" asp-for="Item.LecturaActual" required /></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Item.CarpetaOnedrive">Carpeta de OneDrive (enlace)</label><input class="form-control" type="url" asp-for="Item.CarpetaOnedrive" /></div>
+        <div class="col-md-6">
+            <label class="form-label" for="Foto">Foto del vehículo</label>
+            <input class="form-control" type="file" id="Foto" name="Foto" accept="image/*" capture="environment" />
+            @if (!string.IsNullOrEmpty(Model.Item.FotoUrl)) { <div class="form-text">Ya tiene foto; si sube otra, la reemplaza.</div> }
+        </div>
+    </div>
+    <div class="acciones mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        <a class="btn btn-outline-secondary" asp-page="Index">Cancelar</a>
+    </div>
+</form>

@@ -1,0 +1,44 @@
+@page "{cedula:int}"
+@model ExpedienteWeb.Pages.Conductores.FichaModel
+@using ExpedienteWeb.Services
+@{
+    ViewData["Title"] = Model.Conductor.Nombre;
+}
+<div class="encabezado d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1>@Model.Conductor.Nombre</h1><p class="text-secondary mb-0">Cédula @Model.Conductor.Cedula · Tel. @Model.Conductor.Telefono</p></div>
+    <div class="acciones">
+        @if (Model.EsGestion)
+        {
+            <a class="btn btn-outline-secondary" asp-page="Editar" asp-route-cedula="@Model.Conductor.Cedula"><i class="bi bi-pencil me-1"></i>Editar</a>
+            <a class="btn btn-primary" asp-page="Licencia" asp-route-cedula="@Model.Conductor.Cedula"><i class="bi bi-plus-lg me-1"></i>Agregar licencia</a>
+        }
+    </div>
+</div>
+
+<section class="tarjeta">
+    <h2 class="h5">Licencias</h2>
+    @if (!Model.Licencias.Any()) { <p class="text-secondary mb-0">Sin licencias registradas.</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table tabla-datos mb-0">
+            <thead><tr><th>Número</th><th>Tipo</th><th>Vence</th><th>Estado</th><th>Foto</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var l in Model.Licencias)
+            {
+                var (clase, texto) = Semaforo.De(l.FechaVencimiento);
+                <tr>
+                    <td>@l.Id</td><td>@l.Tipo</td><td>@Formato.Fecha(l.FechaVencimiento)</td>
+                    <td><span class="badge @clase">@texto</span></td>
+                    <td><partial name="_EnlaceArchivo" model='(l.FotoLicencia, "Ver foto")' /></td>
+                    <td class="acciones-celda">@if (Model.EsGestion) { <a class="btn btn-outline-secondary btn-sm" asp-page="Licencia" asp-route-cedula="@Model.Conductor.Cedula" asp-route-id="@l.Id">Renovar / editar</a> }</td>
+                </tr>
+            }
+            </tbody></table></div>
+    }
+</section>
+
+<section class="tarjeta">
+    <h2 class="h5">Vehículos asignados</h2>
+    @if (!Model.Vehiculos.Any()) { <p class="text-secondary mb-0">Sin vehículos asignados.</p> }
+    @foreach (var v in Model.Vehiculos) { <a class="me-2" asp-page="/Vehiculos/Ficha" asp-route-id="@v.Id"><span class="placa">@v.Placa</span></a> }
+</section>

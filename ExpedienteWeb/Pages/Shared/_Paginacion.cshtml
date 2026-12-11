@@ -1,0 +1,15 @@
+@model (int Pagina, int Total)
+@if (Model.Total > 1)
+{
+    var peticion = ViewContext.HttpContext.Request;
+    <nav aria-label="Paginación">
+        <ul class="pagination flex-wrap">
+            @for (var i = 1; i <= Model.Total; i++)
+            {
+                var q = peticion.Query.Where(k => k.Key != "pagina").ToDictionary(k => k.Key, k => (string?)k.Value.ToString());
+                q["pagina"] = i.ToString();
+                <li class="page-item @(i == Model.Pagina ? "active" : "")"><a class="page-link" href="@(peticion.Path + QueryString.Create(q))">@i</a></li>
+            }
+        </ul>
+    </nav>
+}

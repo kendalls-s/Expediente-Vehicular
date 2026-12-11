@@ -1,0 +1,36 @@
+@page
+@model ExpedienteWeb.Pages.Bitacoras.NuevaModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Nueva bitácora";
+    var lecturas = Model.Vehiculos.ToDictionary(v => v.Id, v => new { lectura = v.LecturaActual, unidad = Model.Unidades[v.Id], conductor = v.ConductorId });
+}
+<div class="encabezado"><h1>Nueva bitácora</h1><p class="text-secondary mb-0">Registre el uso del vehículo. Solo aparecen los vehículos activos.</p></div>
+
+<form method="post" enctype="multipart/form-data" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label" asp-for="Item.VehiculoId">Vehículo</label>
+            <select class="form-select" asp-for="Item.VehiculoId" required>
+                <option value="">Seleccione…</option>
+                @foreach (var v in Model.Vehiculos) { <option value="@v.Id" selected="@(v.Id == Model.Item.VehiculoId)">@v.Placa · @v.Marca @v.Modelo</option> }
+            </select></div>
+        <div class="col-md-5"><label class="form-label" asp-for="Item.ConductorId">Conductor</label>
+            <select class="form-select" asp-for="Item.ConductorId" asp-items="Model.Conductores" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Item.Fecha">Fecha</label><input class="form-control" type="date" asp-for="Item.Fecha" value="@Model.Item.Fecha.ToString("yyyy-MM-dd")" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.LecturaInicial">Lectura inicial <span id="unidad1" class="text-secondary"></span></label><input class="form-control" type="number" step="any" min="0" asp-for="Item.LecturaInicial" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.LecturaFinal">Lectura final <span id="unidad2" class="text-secondary"></span></label><input class="form-control" type="number" step="any" min="0" asp-for="Item.LecturaFinal" required /></div>
+        <div class="col-md-4"><label class="form-label">Recorrido</label><input class="form-control" id="recorrido" readonly tabindex="-1" /></div>
+        <div class="col-md-8"><label class="form-label" asp-for="Item.Ruta">Ruta o destino</label><input class="form-control" asp-for="Item.Ruta" required /></div>
+        <div class="col-md-4"><label class="form-label" for="Foto">Foto del tablero (kilometraje)</label><input class="form-control" type="file" id="Foto" name="Foto" accept="image/*" capture="environment" /></div>
+    </div>
+    <div class="acciones mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar bitácora</button>
+        <a class="btn btn-outline-secondary" asp-page="Index">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+<script type="application/json" id="datosVehiculos">@Html.Raw(JsonSerializer.Serialize(lecturas))</script>
+<script src="~/js/bitacora.js" asp-append-version="true"></script>
+}

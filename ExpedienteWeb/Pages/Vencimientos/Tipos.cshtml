@@ -1,0 +1,19 @@
+@page "{id:int?}"
+@model ExpedienteWeb.Pages.Vencimientos.TiposModel
+@{
+    ViewData["Title"] = "Tipos de vencimiento";
+}
+<div class="encabezado"><h1>Tipos de vencimiento</h1><p class="text-secondary mb-0">Por ejemplo: RTV, Marchamo, Póliza.</p></div>
+<form method="post" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <input type="hidden" asp-for="Item.Id" />
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6"><label class="form-label" asp-for="Item.Nombre">Nombre</label><input class="form-control" asp-for="Item.Nombre" required /></div>
+        <div class="col-md-6 acciones"><button class="btn btn-primary" type="submit">@(Model.Item.Id == 0 ? "Agregar" : "Guardar")</button>
+            @if (Model.Item.Id != 0) { <a class="btn btn-outline-secondary" asp-page="Tipos" asp-route-id="">Cancelar</a> }</div>
+    </div>
+</form>
+<section class="tarjeta">
+    <table class="table tabla-datos mb-0"><thead><tr><th>Nombre</th><th></th></tr></thead>
+        <tbody>@foreach (var t in Model.Lista) { <tr><td>@t.Nombre</td><td class="acciones-celda"><a class="btn btn-outline-secondary btn-sm" asp-page="Tipos" asp-route-id="@t.Id">Editar</a></td></tr> }</tbody></table>
+</section>

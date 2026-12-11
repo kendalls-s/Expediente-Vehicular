@@ -41,7 +41,7 @@ public class UsuarioRepository
                         nombre = @Nombre,
                         correo = @Correo,
                         activo = @Activo 
-                    WHERE id = @Id";
+                    WHERE correo = @Correo";
         var rows = await db.ExecuteAsync(sql, item);
         return rows > 0;
     }

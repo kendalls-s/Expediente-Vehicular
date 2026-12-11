@@ -1,0 +1,72 @@
+@page
+@model IndexModel
+@using System.Text.Json
+@using ExpedienteWeb.Services
+@{
+    ViewData["Title"] = "Tablero";
+    var datos = new
+    {
+        meses = Model.MesesEtiquetas,
+        gasto = Model.GastoMensual,
+        tipos = new[] { "Preventivo", "Correctivo", "Predictivo" },
+        costos = new[] { Model.Preventivo, Model.Correctivo, Model.Predictivo }
+    };
+}
+<div class="encabezado">
+    <h1>Tablero</h1>
+    <p class="text-secondary mb-0">Resumen de la flotilla municipal al @Formato.Fecha(DateTime.Today).</p>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><a class="tarjeta h-100 d-block text-decoration-none text-reset mb-0" asp-page="/Vehiculos/Index">
+        <div class="text-secondary">Vehículos</div><div class="indicador">@Model.TotalVehiculos</div>
+        <div class="small text-secondary">@Model.PorEstado.GetValueOrDefault("Activo") activos · @Model.PorEstado.GetValueOrDefault("EnTaller") en taller · @Model.PorEstado.GetValueOrDefault("FueraDeServicio") fuera de servicio</div></a></div>
+    <div class="col-6 col-lg-3"><div class="tarjeta h-100 mb-0">
+        <div class="text-secondary">Vencimientos vencidos</div><div class="indicador @(Model.Vencidos > 0 ? "text-danger" : "")">@Model.Vencidos</div>
+        <div class="small text-secondary">@Model.PorVencer por vencer en 30 días</div></div></div>
+    <div class="col-6 col-lg-3"><a class="tarjeta h-100 d-block text-decoration-none text-reset mb-0" asp-page="/Mantenimientos/Index" asp-route-estado="Solicitada">
+        <div class="text-secondary">Por autorizar</div><div class="indicador">@Model.PendientesAutorizar</div>
+        <div class="small text-secondary">mantenimientos solicitados</div></a></div>
+    @if (Model.EsGestion)
+    {
+        <div class="col-6 col-lg-3"><div class="tarjeta h-100 mb-0">
+            <div class="text-secondary">Licencias por vencer</div><div class="indicador @(Model.LicenciasPorVencer > 0 ? "text-danger" : "")">@Model.LicenciasPorVencer</div>
+            <div class="small text-secondary">vencidas o a 30 días o menos</div></div></div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7"><section class="tarjeta h-100 mb-0"><h2 class="h5">Gasto mensual en mantenimiento</h2>
+        <div class="grafico-caja"><canvas id="graficoGasto" role="img" aria-label="Gasto mensual de los últimos seis meses"></canvas></div></section></div>
+    <div class="col-lg-5"><section class="tarjeta h-100 mb-0"><h2 class="h5">Preventivo, correctivo y predictivo</h2>
+        <div class="grafico-caja"><canvas id="graficoTipos" role="img" aria-label="Costo por tipo de mantenimiento"></canvas></div></section></div>
+</div>
+
+<div class="row g-3 mt-0">
+    <div class="col-lg-7"><section class="tarjeta mb-0">
+        <h2 class="h5">Vencimientos próximos</h2>
+        @if (!Model.Proximos.Any()) { <p class="text-secondary mb-0">Nada vence en los próximos 30 días.</p> }
+        else
+        {
+            <div class="table-responsive"><table class="table tabla-datos mb-0"><tbody>
+            @foreach (var p in Model.Proximos)
+            {
+                var (clase, texto) = Semaforo.De(p.V.FechaVencimiento);
+                <tr><td><a asp-page="/Vehiculos/Ficha" asp-route-id="@p.V.VehiculoId"><span class="placa">@p.Placa</span></a></td><td>@p.Tipo</td><td>@Formato.Fecha(p.V.FechaVencimiento)</td><td><span class="badge @clase">@texto</span></td></tr>
+            }
+            </tbody></table></div>
+        }
+    </section></div>
+    <div class="col-lg-5"><section class="tarjeta mb-0">
+        <h2 class="h5">Alertas recientes</h2>
+        @if (!Model.AlertasRecientes.Any()) { <p class="text-secondary mb-0">No hay alertas sin leer.</p> }
+        @foreach (var a in Model.AlertasRecientes) { <div class="py-1 border-bottom small">@a.Mensaje</div> }
+        @if (ExpedienteWeb.Security.Pantallas.Tiene(User, ExpedienteWeb.Security.Pantallas.Vencimientos)) { <a class="btn btn-outline-secondary btn-sm mt-3" asp-page="/Vencimientos/Index" asp-route-tab="alertas">Ver todas</a> }
+    </section></div>
+</div>
+
+@section Scripts {
+<script src="~/lib/chart.umd.min.js"></script>
+<script type="application/json" id="datosTablero">@Html.Raw(JsonSerializer.Serialize(datos))</script>
+<script src="~/js/tablero.js" asp-append-version="true"></script>
+}

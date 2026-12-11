@@ -1,0 +1,32 @@
+@page
+@model DiagnosticoModel
+@{
+    ViewData["Title"] = "Estado de los servicios";
+}
+
+<div class="encabezado">
+    <h1>Estado de los servicios</h1>
+</div>
+
+<section class="tarjeta">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th>Servicio</th><th>Estado</th><th class="text-end">Respuesta</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Resultados)
+            {
+                <tr>
+                    <td>@r.Nombre</td>
+                    <td>
+                        @if (r.Activo) { <span class="badge sem-ok"><i class="bi bi-check-lg"></i> En línea</span> }
+                        else { <span class="badge sem-vencido"><i class="bi bi-x-lg"></i> Sin respuesta</span> }
+                    </td>
+                    <td class="text-end">@(r.Activo ? $"{r.Milisegundos} ms" : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

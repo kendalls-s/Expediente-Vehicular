@@ -1,0 +1,21 @@
+@page "{id:int?}"
+@model ExpedienteWeb.Pages.Vencimientos.EditarModel
+@{
+    ViewData["Title"] = Model.Id is not null ? "Editar vencimiento" : (Model.EsRenovacion ? "Renovar vencimiento" : "Registrar vencimiento");
+}
+<div class="encabezado"><h1>@ViewData["Title"]</h1>
+    @if (Model.EsRenovacion) { <p class="text-secondary mb-0">Se crea un registro nuevo; el anterior queda en el historial.</p> }</div>
+<form method="post" enctype="multipart/form-data" class="tarjeta">
+    <partial name="_ErroresForm" />
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" asp-for="Item.VehiculoId">Vehículo</label><select class="form-select" asp-for="Item.VehiculoId" asp-items="Model.Vehiculos" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Item.TipoVencimientoId">Tipo</label><select class="form-select" asp-for="Item.TipoVencimientoId" asp-items="Model.Tipos" required><option value="">Seleccione…</option></select></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.FechaEmision">Fecha de emisión</label><input class="form-control" type="date" asp-for="Item.FechaEmision" value="@Model.Item.FechaEmision.ToString("yyyy-MM-dd")" required /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Item.FechaVencimiento">Fecha de vencimiento</label><input class="form-control" type="date" asp-for="Item.FechaVencimiento" value="@Model.Item.FechaVencimiento.ToString("yyyy-MM-dd")" required /></div>
+        <div class="col-md-4"><label class="form-label" for="Archivo">Documento (PDF o foto)</label><input class="form-control" type="file" id="Archivo" name="Archivo" accept="image/*,.pdf" /></div>
+    </div>
+    <div class="acciones mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        <a class="btn btn-outline-secondary" asp-page="Index">Cancelar</a>
+    </div>
+</form>

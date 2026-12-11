@@ -1,0 +1,26 @@
+@page "{id:int?}"
+@model ExpedienteWeb.Pages.Usuarios.EditarModel
+@{
+    ViewData["Title"] = Model.EsNuevo ? "Nuevo usuario" : "Editar usuario";
+}
+<div class="encabezado"><h1>@ViewData["Title"]</h1></div>
+<form method="post" class="tarjeta" autocomplete="off">
+    <partial name="_ErroresForm" />
+    <input type="hidden" asp-for="Item.Id" />
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" asp-for="Item.Nombre">Nombre</label><input class="form-control" asp-for="Item.Nombre" required /></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Item.Correo">Correo</label><input class="form-control" type="email" asp-for="Item.Correo" readonly="@(!Model.EsNuevo)" required />
+            @if (!Model.EsNuevo) { <div class="form-text">El correo identifica al usuario y no se puede cambiar.</div> }</div>
+        <div class="col-md-6"><label class="form-label" asp-for="Item.RolId">Rol</label><select class="form-select" asp-for="Item.RolId" asp-items="Model.RolesLista" required><option value="">Seleccione…</option></select></div>
+        @if (Model.EsNuevo)
+        {
+            <div class="col-md-6"><label class="form-label" asp-for="Clave">Contraseña inicial</label><input class="form-control" type="password" asp-for="Clave" minlength="8" maxlength="72" autocomplete="new-password" required /><div class="form-text">Mínimo 8 caracteres, con mayúsculas, minúsculas y números.</div></div>
+        }
+        <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" asp-for="Item.Activo" /><label class="form-check-label" asp-for="Item.Activo">Usuario activo (puede ingresar al sistema)</label></div></div>
+    </div>
+    <div class="acciones mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        <a class="btn btn-outline-secondary" asp-page="Index">Cancelar</a>
+        @if (!Model.EsNuevo) { <a class="btn btn-outline-secondary" asp-page="/Account/CambiarClave" asp-route-id="@Model.Id"><i class="bi bi-key me-1" aria-hidden="true"></i>Cambiar clave <span class="badge sem-info ms-1">En desarrollo</span></a> }
+    </div>
+</form>
